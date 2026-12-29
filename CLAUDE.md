@@ -83,7 +83,7 @@ APK a `~/Documentos/Software/HAL-<versión>.apk`, Play en prueba interna, releas
 **R8 (AGP 9) quitaba el constructor de `CommonComponentRegistrar`**, que ML Kit crea por reflexión; la regla que trae
 firebase-components no lleva `<init>()`. Arreglado con una regla en `proguard-rules.pro`, y comprobado con `dexdump`
 que la release ya lleva `<init>`. **Lo mismo le pasará a cualquier app de Bruno que use ML Kit o Firebase con R8.**
-Por ver en el móvil: qué contesta ahora AICore (listo, descargable o no disponible) y si el modelo responde.
+Con la 0.5, en el Pixel 11 Pro de Bruno el estado sale **«Listo»** (modelo estable, sin descargar nada). Por ver: que el modelo conteste y ejecute una orden (las llamadas a funciones no se han probado nunca).
 
 **0.4 (29-dic-2026): la traza del fallo del modelo.** En el Pixel 11 Pro de Bruno (Android de fábrica) la 0.3
 enseñó «AICore no contesta: NullPointerException», sin más. Sin adb no hay traza, así que la 0.4 la enseña en los
