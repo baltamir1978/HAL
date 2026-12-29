@@ -1,0 +1,48 @@
+name: Publicar versión
+
+# Crea la versión en GitHub (etiqueta, notas y APK) a partir de lo que hay en main. Se lanza a mano:
+# Actions → «Publicar versión» → Run workflow. La versión sale de `versionName` en app/build.gradle.kts
+# y las notas, de docs/versiones/<versión>.md. Si la versión ya existe, falla sin tocar nada.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: HAL
+      - uses: actions/checkout@v7
+        with:
+          repository: baltamir1978/droid-common
+          path: droid-common
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Versión
+        id: version
+        working-directory: HAL
+        run: |
+          name=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          test -n "$name" && test -f "docs/versiones/$name.md"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - name: Pruebas, lint y APK de depuración
+        working-directory: HAL
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug --console=plain
+      - name: Publicar
+        working-directory: HAL
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "HAL-$VERSION-debug.apk"
+          gh release create "v$VERSION" "HAL-$VERSION-debug.apk" \
+            --target "$GITHUB_SHA" --title "HAL $VERSION" \
+            --notes-file "docs/versiones/$VERSION.md" --prerelease
