@@ -40,11 +40,20 @@ Igual que las demás apps, con droid-common clonado en la carpeta de al lado:
 
 ## Publicar
 
-Subir `versionName`/`versionCode` en `app/build.gradle.kts`, escribir `docs/versiones/<versión>.md` y lanzar a mano
-el flujo «Publicar versión» en GitHub Actions: crea la etiqueta, la versión y adjunta el APK de depuración. Las
-sesiones de Claude en la nube no pueden crear versiones ni etiquetas: lo lanza Bruno.
-La clave de depuración (`app/debug.keystore`) va en el repositorio a propósito, para que cada APK se instale
-encima del anterior. No es un secreto ni sirve para Play: la de release vive en `~/.android/claves/`.
+Desde el 29-dic-2026 HAL se compila y se firma **en local** (en `plex`, en `~/Proyectos/HAL`), como las demás apps
+de Bruno: lo pidió él («compilación local, subir a Play, usar las claves nuestras, lo típico»). Lo común (versiones,
+APK a `~/Documentos/Software/HAL-<versión>.apk`, Play en prueba interna, releases) está en `~/Proyectos/CLAUDE.md`.
+
+- **Clave de release**: `~/.android/claves/hal-release.jks` (alias `hal`, RSA 4096, creada el 29-dic-2026), con copia
+  en `~/Documentos/Software/ClavesAndroid`. Huella SHA-256 del certificado (dato público):
+  `00f9e2a7234574227f35f0bf7b89b07f492b9623f30bb44ab812e78dd83983b8`. Es la que hay que subir a Play con `pepk.jar`
+  antes de la primera versión, y la que irá en `HAL_CERT` de droid-common.
+- **Compilar**: `JAVA_HOME=~/Android/jdk ANDROID_HOME=~/Android/Sdk ./gradlew --no-daemon -q testDebugUnitTest lintDebug
+  bundleRelease assembleRelease` (hace falta `local.properties` con `sdk.dir`). La release con R8 pesa 3,5 MB; el AAB, 4,7 MB.
+- **Play**: el 29-dic-2026 la app **aún no está dada de alta** en Play Console, ni en la tabla `APPS` de
+  `~/Jarvis/android/trabajo.py` (sin eso `mcp__android__publicar` no la conoce).
+- El flujo «Publicar versión» de GitHub Actions (APK de depuración) sigue ahí para cuando no haya `plex` a mano.
+  La clave de depuración (`app/debug.keystore`) va en el repositorio a propósito y no sirve para Play.
 
 ## Cómo trabajar con Bruno en esto
 
