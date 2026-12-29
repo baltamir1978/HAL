@@ -8,3 +8,9 @@
 -keep class com.google.android.gms.internal.mlkit_genai_prompt.** { *; }
 -keep class com.google.android.gms.internal.mlkit_genai_common.** { *; }
 -keep class com.google.android.gms.internal.mlkit_genai_schema.** { *; }
+
+# La causa del NullPointerException de la 0.3 y la 0.4: ML Kit crea sus registradores por reflexión con el
+# constructor sin argumentos, y la regla que trae firebase-components (`-keep class * implements ComponentRegistrar`,
+# sin miembros) ya no lo conserva con el R8 de AGP 9. Sin él no se registra ningún componente y
+# `MlKitContext.get(SharedPrefManager)` da null.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
