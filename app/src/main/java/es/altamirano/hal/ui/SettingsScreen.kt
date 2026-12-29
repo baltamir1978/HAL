@@ -202,6 +202,18 @@ fun SettingsScreen(talk: Talk, onBack: () -> Unit) {
                         action = if (talk.nanoState == Nano.State.Downloadable) "Descargar" else null,
                     ) { talk.downloadNano { bytes = it } }
                     Toggle("Modelo en pruebas de AICore", preview) { preview = it; settings.localPreview = it; talk.refreshNano() }
+                    if (talk.nanoState == Nano.State.Unavailable) {
+                        talk.nanoWhy?.let { Note(it) }
+                        Note(
+                            "El modelo no lo baja HAL: lo pone AICore, la app de Google que lo guarda. Tiene que estar instalada y al día; " +
+                                "prueba también a cambiar el interruptor de arriba, porque el modelo estable y el de pruebas son distintos. " +
+                                "El de pruebas pide además estar apuntado al programa de pruebas de AICore.",
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { openAiCore(context) }) { Text("AICore en Play") }
+                            TextButton(onClick = { talk.refreshNano() }) { Text("Volver a mirar") }
+                        }
+                    }
                     Note("Para ejecutar órdenes hace falta Gemini Nano 4. Si este móvil aún no lo trae de serie, sólo está en el programa de pruebas de AICore.")
                 }
             }
@@ -255,6 +267,13 @@ private fun StateRow(title: String, done: Boolean, state: String, action: String
             if (done) TextButton(onClick = onClick) { Text(action) } else Button(onClick = onClick) { Text(action) }
         }
     }
+}
+
+/** La ficha de AICore en la tienda: desde ahí se instala, se actualiza y se entra en su programa de pruebas. */
+private fun openAiCore(context: Context) {
+    val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.aicore")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.aicore")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(market) }.recoverCatching { context.startActivity(web) }
 }
 
 @Composable

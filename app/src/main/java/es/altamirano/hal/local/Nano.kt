@@ -3,6 +3,7 @@ package es.altamirano.hal.local
 import com.google.mlkit.genai.common.DownloadStatus
 import com.google.mlkit.genai.common.ExperimentalGenAiApi
 import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.common.FunctionArgValue
 import com.google.mlkit.genai.common.FunctionCall
 import com.google.mlkit.genai.prompt.Content
@@ -57,14 +58,20 @@ class Nano(preview: Boolean) : Brain {
 
     enum class State { Ready, Downloadable, Downloading, Unavailable }
 
+    /** Por qué no hay modelo, tal como lo cuenta AICore: para enseñarlo en los ajustes en vez de callarlo. */
+    var why: String? = null
+        private set
+
     suspend fun state(): State = try {
+        why = null
         when (model.checkStatus()) {
             FeatureStatus.AVAILABLE -> State.Ready
             FeatureStatus.DOWNLOADABLE -> State.Downloadable
             FeatureStatus.DOWNLOADING -> State.Downloading
-            else -> State.Unavailable
+            else -> State.Unavailable.also { why = "AICore contesta que este móvil no tiene ese modelo." }
         }
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        why = explain(e)
         State.Unavailable
     }
 
@@ -134,10 +141,16 @@ class Nano(preview: Boolean) : Brain {
         }
     }
 
-    private companion object {
-        const val TEMPERATURE = 0.2f
+    companion object {
+        /** El fallo de AICore en una línea, con sus códigos: es lo que hace falta para saber qué arreglar. */
+        fun explain(e: Throwable): String {
+            val codes = (e as? GenAiException)?.let { " (error ${it.errorCode}, AICore ${it.aiCoreErrorCode})" } ?: ""
+            return "AICore no contesta: " + (e.message?.take(160) ?: e.javaClass.simpleName) + codes
+        }
 
-        fun Tool.toDeclaration() = FunctionDeclaration(
+        private const val TEMPERATURE = 0.2f
+
+        private fun Tool.toDeclaration() = FunctionDeclaration(
             name = name,
             description = description,
             parameters = FunctionSchema(

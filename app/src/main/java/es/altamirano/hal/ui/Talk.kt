@@ -54,6 +54,9 @@ class Talk(private val context: Context, private val scope: CoroutineScope) {
         private set
     var nanoState by mutableStateOf(Nano.State.Unavailable)
         private set
+    /** Por qué no hay modelo del móvil (lo que dice AICore), o nada si lo hay o no se ha pedido. */
+    var nanoWhy by mutableStateOf<String?>(null)
+        private set
 
     private val mouth = Mouth(context)
     private val file = File(context.filesDir, "conversacion.json")
@@ -74,11 +77,18 @@ class Talk(private val context: Context, private val scope: CoroutineScope) {
             nano?.close()
             nano = null
             nanoState = Nano.State.Unavailable
+            nanoWhy = null
             if (!settings.local) return@launch
-            // Crear el cliente falla en móviles sin AICore: entonces, sencillamente, no hay modelo local.
-            val fresh = runCatching { Nano(settings.localPreview) }.getOrNull() ?: return@launch
+            // Crear el cliente falla en móviles sin AICore: entonces no hay modelo local, y se dice por qué.
+            val fresh = try {
+                Nano(settings.localPreview)
+            } catch (e: Exception) {
+                nanoWhy = Nano.explain(e)
+                return@launch
+            }
             nano = fresh
             nanoState = fresh.state()
+            nanoWhy = fresh.why
         }
     }
 
@@ -86,8 +96,9 @@ class Talk(private val context: Context, private val scope: CoroutineScope) {
         val model = nano ?: return
         scope.launch {
             nanoState = Nano.State.Downloading
-            runCatching { model.download(onProgress) }
+            val failed = runCatching { model.download(onProgress) }.exceptionOrNull()
             nanoState = model.state()
+            nanoWhy = failed?.let { Nano.explain(it) } ?: model.why
         }
     }
 

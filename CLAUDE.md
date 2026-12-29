@@ -78,6 +78,13 @@ APK a `~/Documentos/Software/HAL-<versión>.apk`, Play en prueba interna, releas
 
 ## Estado
 
+**0.3 (29-dic-2026): por qué no hay modelo del móvil.** Bruno instaló la 0.2 desde Play en su **Pixel 11 Pro con
+Android de fábrica** y los ajustes decían «no está en este móvil» sin más («no me pone cómo descargarlo»). La 0.2 se
+tragaba el motivo (`catch` → `Unavailable`). Ahora `Nano.why` guarda lo que contesta AICore (el mensaje y los códigos de
+`GenAiException`, o que `checkStatus` da `UNAVAILABLE`), `Talk.nanoWhy` lo lleva a los ajustes, y con el modelo no
+disponible salen la explicación (el modelo lo pone AICore, no HAL), «AICore en Play» y «Volver a mirar».
+**Sigue sin saberse por qué AICore no da el modelo en ese móvil**: hay que leer lo que enseñe la 0.3.
+
 **0.2 (29-dic-2026; compilada, la interfaz nueva SIN VER EN EL MÓVIL; sin publicar como versión).** Pedido por
 Bruno tras instalar la 0.1: «que los botones de permisos cambien si están ya concedidos» y «en vez del texto HAL
 una imagen con el aspecto clásico de la película… un poco de gracia».
