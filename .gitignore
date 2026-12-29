@@ -13,3 +13,6 @@ captures/
 .DS_Store
 
 __pycache__/
+
+# La clave de depuración sí va: ver app/build.gradle.kts
+!app/debug.keystore

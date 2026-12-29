@@ -30,15 +30,32 @@ sencillo o sin red, contra Gemini Nano. No depende del servidor de Jarvis.
   quién se le pasa), `Router`, `Privacy`, `Claude` (el protocolo de la API), `Prompt`.
 - `data/`: `Skills`, `Contacts`, `Settings`.
 - `net/AnthropicWire.kt`: la conexión (OkHttp). `local/Nano.kt`: Gemini Nano (ML Kit GenAI Prompt API).
-- `ui/`: `MainActivity`, `Talk` (el estado de la conversación), `HomeScreen`, `AppsScreen` (el cajón, la salida
-  de emergencia), `SettingsScreen`.
+- `ui/`: `MainActivity`, `Talk` (el estado de la conversación), `HomeScreen`, `Presence` (la cara de HAL),
+  `AppsScreen` (el cajón, la salida de emergencia), `SettingsScreen`.
 
 ## Cómo se compila
 
 Igual que las demás apps, con droid-common clonado en la carpeta de al lado:
 `JAVA_HOME=~/Android/jdk ./gradlew testDebugUnitTest lintDebug assembleDebug`.
 
+## Publicar
+
+Subir `versionName`/`versionCode` en `app/build.gradle.kts`, escribir `docs/versiones/<versión>.md` y lanzar a mano
+el flujo «Publicar versión» en GitHub Actions: crea la etiqueta, la versión y adjunta el APK de depuración. Las
+sesiones de Claude en la nube no pueden crear versiones ni etiquetas: lo lanza Bruno.
+La clave de depuración (`app/debug.keystore`) va en el repositorio a propósito, para que cada APK se instale
+encima del anterior. No es un secreto ni sirve para Play: la de release vive en `~/.android/claves/`.
+
 ## Estado
+
+**0.2 (29-dic-2026; compilada, la interfaz nueva SIN VER EN EL MÓVIL).** Pedido por Bruno tras instalar la 0.1:
+«que los botones de permisos cambien si están ya concedidos» y «en vez del texto HAL una imagen… un poco de gracia».
+- `Presence`: la cara de HAL, dibujada con `Canvas` y animada según `Talk.Phase` y el nivel de voz. Es un dibujo
+  PROPIO: no reproducir el aspecto del ordenador de la película (pidió ese; se le dio uno original).
+- Ajustes: cada cosa enseña su estado (`StateRow`); papeles por `RoleManager` (con respaldo: quién atiende HOME y
+  el ajuste seguro `assistant`), permisos uno a uno; se vuelven a mirar al volver a la pantalla.
+- Firma de depuración fija (ver «Publicar»). La 0.1 publicada llevaba la clave efímera de GitHub: hay que
+  desinstalarla una vez.
 
 **0.1 (29-dic-2026; compilada, SIN PROBAR EN EL MÓVIL).** Compila a la primera con `testDebugUnitTest lintDebug
 assembleDebug`: 30 pruebas del núcleo pasando y lint sin errores (15 avisos, todos de estilo). No se ha

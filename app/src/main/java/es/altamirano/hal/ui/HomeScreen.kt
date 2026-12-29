@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,9 +50,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import java.util.Calendar
 
 /**
  * La pantalla de inicio: la conversación con HAL y nada más. Arriba, casi escondidas, las dos
@@ -81,16 +84,26 @@ fun HomeScreen(talk: Talk, onApps: () -> Unit, onSettings: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.End) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Con conversación en pantalla, HAL se queda en una esquina, pequeño, contando qué hace.
+            if (talk.lines.isNotEmpty()) Presence(talk.phase, talk.level, Modifier.padding(start = 8.dp).size(44.dp))
+            Spacer(Modifier.weight(1f))
             val quiet = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
             IconButton(onClick = onApps, colors = quiet) { Icon(Icons.Filled.Apps, contentDescription = "Apps") }
             IconButton(onClick = onSettings, colors = quiet) { Icon(Icons.Filled.Settings, contentDescription = "Ajustes") }
         }
 
         if (talk.lines.isEmpty()) {
+            val hello = remember { greeting() }
             Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("HAL", fontSize = 56.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text("Dime qué necesitas.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Presence(talk.phase, talk.level, Modifier.size(220.dp))
+                Text(hello.first, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    hello.second,
+                    Modifier.padding(horizontal = 32.dp, vertical = 6.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
             }
         } else {
             LazyColumn(
@@ -162,3 +175,23 @@ private fun Bubble(line: Line) {
 }
 
 private val FIRST_PERMISSIONS = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)
+
+/** El saludo de la pantalla vacía: según la hora, y con una frase de las suyas, distinta cada vez. */
+private fun greeting(): Pair<String, String> {
+    val hello = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
+        in 6..12 -> "Buenos días"
+        in 13..20 -> "Buenas tardes"
+        else -> "Buenas noches"
+    }
+    return hello to QUIPS.random()
+}
+
+private val QUIPS = listOf(
+    "Dime qué necesitas. Las apps ya las abro yo.",
+    "Hoy tampoco hace falta que busques ningún icono.",
+    "Estoy despierto. Tú pide.",
+    "Llamar, apuntar, poner música… lo que sea, pero dímelo.",
+    "Prometo no abrir ninguna app delante de ti.",
+    "Aquí sigo, sin moverme del sitio. ¿Qué hacemos?",
+    "Pídeme algo: me aburro mirando el fondo de pantalla.",
+)

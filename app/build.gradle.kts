@@ -13,14 +13,22 @@ android {
         applicationId = "es.altamirano.hal"
         minSdk = 31          // Android 12
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
 
     // La clave de release vive fuera del repositorio; sin ella la release sale sin firmar.
     val keyFile = File(System.getProperty("user.home"), ".android/claves/hal-release.properties")
     val releaseKey = if (keyFile.exists()) Properties().apply { keyFile.inputStream().use { load(it) } } else null
     signingConfigs {
+        // La clave de depuración va en el repositorio (es pública a propósito, como la de serie de Android):
+        // así el APK de cada compilación, también el de GitHub, se instala encima del anterior sin desinstalar.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (releaseKey != null) create("release") {
             storeFile = File(releaseKey.getProperty("storeFile"))
             storePassword = releaseKey.getProperty("storePassword")

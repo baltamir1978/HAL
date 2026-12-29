@@ -45,4 +45,9 @@ class Settings(context: Context) {
     var askedPermissions: Boolean
         get() = prefs.getBoolean("permisos_pedidos", false)
         set(value) = prefs.edit().putBoolean("permisos_pedidos", value).apply()
+
+    /** Si ya se pidió un permiso alguna vez: tras dos negativas Android deja de preguntar y hay que mandar a la ficha de la app. */
+    fun wasAsked(permission: String): Boolean = prefs.getBoolean("pedido_$permission", false)
+
+    fun markAsked(permission: String) = prefs.edit().putBoolean("pedido_$permission", true).apply()
 }
