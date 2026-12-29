@@ -13,8 +13,8 @@ android {
         applicationId = "es.altamirano.hal"
         minSdk = 31          // Android 12
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
     }
 
     // La clave de release vive fuera del repositorio; sin ella la release sale sin firmar.
