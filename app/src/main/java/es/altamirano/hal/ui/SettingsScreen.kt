@@ -212,6 +212,12 @@ fun SettingsScreen(talk: Talk, onBack: () -> Unit) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(onClick = { openAiCore(context) }) { Text("AICore en Play") }
                             TextButton(onClick = { talk.refreshNano() }) { Text("Volver a mirar") }
+                            talk.nanoWhy?.let { why ->
+                                TextButton(onClick = {
+                                    val clips = context.getSystemService(android.content.ClipboardManager::class.java)
+                                    clips.setPrimaryClip(android.content.ClipData.newPlainText("HAL", why))
+                                }) { Text("Copiar el error") }
+                            }
                         }
                     }
                     Note("Para ejecutar órdenes hace falta Gemini Nano 4. Si este móvil aún no lo trae de serie, sólo está en el programa de pruebas de AICore.")

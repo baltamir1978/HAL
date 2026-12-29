@@ -145,7 +145,12 @@ class Nano(preview: Boolean) : Brain {
         /** El fallo de AICore en una línea, con sus códigos: es lo que hace falta para saber qué arreglar. */
         fun explain(e: Throwable): String {
             val codes = (e as? GenAiException)?.let { " (error ${it.errorCode}, AICore ${it.aiCoreErrorCode})" } ?: ""
-            return "AICore no contesta: " + (e.message?.take(160) ?: e.javaClass.simpleName) + codes
+            // Con la traza: un «NullPointerException» a secas no dice de dónde sale.
+            val where = generateSequence(e) { it.cause }.take(3).joinToString("\n") { t ->
+                t.javaClass.name + (t.message?.let { ": " + it.take(200) } ?: "") + "\n" +
+                    t.stackTrace.take(8).joinToString("\n") { "  " + it.className + "." + it.methodName + ":" + it.lineNumber }
+            }
+            return "AICore no contesta$codes:\n$where"
         }
 
         private const val TEMPERATURE = 0.2f

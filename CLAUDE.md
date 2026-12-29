@@ -78,6 +78,12 @@ APK a `~/Documentos/Software/HAL-<versión>.apk`, Play en prueba interna, releas
 
 ## Estado
 
+**0.4 (29-dic-2026): la traza del fallo del modelo.** En el Pixel 11 Pro de Bruno (Android de fábrica) la 0.3
+enseñó «AICore no contesta: NullPointerException», sin más. Sin adb no hay traza, así que la 0.4 la enseña en los
+ajustes (clase, mensaje y ocho marcos, con sus causas) y la deja copiar («Copiar el error»). Además la release va
+**sin ofuscar** (`-dontobfuscate`: es código abierto y así las trazas se leen) y **conserva entero ML Kit GenAI**
+(`-keep`), por si el fallo era de R8. **No se sabe aún cuál es la causa**: si con la 0.4 sigue fallando, la traza lo dirá.
+
 **0.3 (29-dic-2026): por qué no hay modelo del móvil.** Bruno instaló la 0.2 desde Play en su **Pixel 11 Pro con
 Android de fábrica** y los ajustes decían «no está en este móvil» sin más («no me pone cómo descargarlo»). La 0.2 se
 tragaba el motivo (`catch` → `Unavailable`). Ahora `Nano.why` guarda lo que contesta AICore (el mensaje y los códigos de
