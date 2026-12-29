@@ -54,7 +54,7 @@ APK a `~/Documentos/Software/HAL-<versión>.apk`, Play en prueba interna, releas
   desactivada**, y con **nuestra clave como clave de firma** (subida con `pepk.jar` antes de la primera versión).
   Id en la consola: `4974832057961947198`. La 0.2 (código 2) está en **prueba interna** con la lista «Bruno»; hasta
   que Play revise la app, en la tienda sale con el nombre temporal «es.altamirano.hal (unreviewed)». Enlace para
-  apuntarse: `https://play.google.com/apps/testing/es.altamirano.hal`. Falta por rellenar la ficha y el contenido de
+  apuntarse: `https://play.google.com/apps/internaltest/4701403208017342567`. Falta por rellenar la ficha y el contenido de
   la aplicación (no hace falta para la prueba interna).
 - **`mcp__android__publicar`** ya la conoce (`"HAL"` en `APPS` de `~/Jarvis/android/trabajo.py`): las siguientes
   versiones salen con eso. Pendiente: `HAL_CERT` en droid-common (toca a todas las apps).
