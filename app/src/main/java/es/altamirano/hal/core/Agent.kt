@@ -91,22 +91,35 @@ class Mind(private val agent: Agent, private val local: Brain?, private val clou
         return when (Router.route(text, hasLocal, hasCloud)) {
             Route.NONE -> Agent.Outcome(NOT_READY, "", 0)
             Route.LOCAL -> {
+                var failure: Exception? = null
                 val mine = try {
                     agent.run(local!!, system, catalog.simple, past, text, onStep)
                 } catch (e: kotlin.coroutines.cancellation.CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    failure = e
                     null
                 }
                 when {
                     mine != null && mine.steps > 0 -> mine
-                    hasCloud -> cloudOr(system, catalog, past, text, onStep) { mine }
+                    hasCloud -> cloudOr(system, catalog, past, text, onStep, failure) { mine }
                     mine != null -> mine
-                    else -> Agent.Outcome("El modelo del móvil ha fallado y no hay conexión con la nube.", local!!.name, 0)
+                    else -> Agent.Outcome("El modelo del móvil ha fallado y no hay conexión con la nube.\n" + trace(failure), local!!.name, 0)
                 }
             }
-            Route.CLOUD -> cloudOr(system, catalog, past, text, onStep) {
-                if (hasLocal) runCatching { agent.run(local!!, system, catalog.simple, past, text, onStep) }.getOrNull() else null
+            Route.CLOUD -> {
+                var failure: Exception? = null
+                cloudOr(system, catalog, past, text, onStep, { failure }) {
+                    if (!hasLocal) return@cloudOr null
+                    try {
+                        agent.run(local!!, system, catalog.simple, past, text, onStep)
+                    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        failure = e
+                        null
+                    }
+                }
             }
         }
     }
@@ -117,16 +130,38 @@ class Mind(private val agent: Agent, private val local: Brain?, private val clou
         past: List<Turn>,
         text: String,
         onStep: (Tool) -> Unit,
+        localFailure: Exception?,
+        fallback: suspend () -> Agent.Outcome?,
+    ): Agent.Outcome = cloudOr(system, catalog, past, text, onStep, { localFailure }, fallback)
+
+    /** [localFailure]: por qué falló el modelo del móvil, si falló: se cuenta cuando tampoco hay nube, en vez de callarlo. */
+    private suspend fun cloudOr(
+        system: String,
+        catalog: Catalog,
+        past: List<Turn>,
+        text: String,
+        onStep: (Tool) -> Unit,
+        localFailure: () -> Exception?,
         fallback: suspend () -> Agent.Outcome?,
     ): Agent.Outcome = try {
         agent.run(cloud!!, system, catalog, past, text, onStep)
     } catch (e: kotlin.coroutines.cancellation.CancellationException) {
         throw e
     } catch (e: Exception) {
-        fallback() ?: Agent.Outcome("No he podido hablar con la nube: ${e.message ?: e.javaClass.simpleName}", cloud!!.name, 0)
+        fallback() ?: Agent.Outcome(
+            "No he podido hablar con la nube: ${e.message ?: e.javaClass.simpleName}" +
+                (localFailure()?.let { "\nY el modelo del móvil ha fallado:\n" + trace(it) } ?: ""),
+            cloud!!.name, 0,
+        )
     }
 
     companion object {
+        /** El fallo con sus primeros marcos: sin adb, es la única manera de saber de dónde sale. */
+        fun trace(e: Throwable?): String = if (e == null) "" else generateSequence(e) { it.cause }.take(3).joinToString("\n") { t ->
+            t.javaClass.name + (t.message?.let { ": " + it.take(300) } ?: "") + "\n" +
+                t.stackTrace.take(6).joinToString("\n") { "  " + it.className + "." + it.methodName + ":" + it.lineNumber }
+        }
+
         const val NOT_READY = "Aún no puedo pensar: pon tu clave de Anthropic en los ajustes o activa el modelo del móvil."
     }
 }

@@ -168,7 +168,10 @@ private fun Bubble(line: Line) {
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             // Color expreso: fuera de un Scaffold el color de serie del texto no sigue al tema oscuro.
-            Text(line.text, color = if (line.mine) scheme.onPrimary else scheme.onSurface)
+            // Seleccionable: para poder copiar un error y mandarlo.
+            androidx.compose.foundation.text.selection.SelectionContainer {
+                Text(line.text, color = if (line.mine) scheme.onPrimary else scheme.onSurface)
+            }
             if (line.note.isNotEmpty()) Text(line.note, fontSize = 11.sp, color = scheme.onSurfaceVariant)
         }
     }

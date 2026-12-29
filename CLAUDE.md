@@ -78,6 +78,13 @@ APK a `~/Documentos/Software/HAL-<versión>.apk`, Play en prueba interna, releas
 
 ## Estado
 
+**0.6 (29-dic-2026): por qué falla el modelo del móvil al ejecutar.** Con la 0.5, en modo avión: «¿qué hora es?» lo
+contestó Gemini Nano (sin herramientas), pero «abre la cámara» acabó en «No he podido hablar con la nube»: el modelo
+del móvil **lanzó una excepción** (si hubiera contestado sin hacer nada, saldría su respuesta) y `Mind` se la callaba.
+Ahora, si fallan los dos, la respuesta lleva la traza del fallo del móvil (`Mind.trace`); sólo se lee en voz alta la
+primera línea y el texto de las burbujas se puede seleccionar y copiar. **Causa aún sin saber**: sospecha, las
+llamadas a funciones (piden Gemini Nano 4, quizá sólo en el modelo en pruebas).
+
 **0.5 (29-dic-2026): arreglado el fallo del modelo del móvil.** La traza de la 0.4 en el Pixel de Bruno acababa en
 `zzbcv.<init>` → `requireNonNull` de `MlKitContext.get(SharedPrefManager)`: ML Kit arrancaba sin componentes. Causa:
 **R8 (AGP 9) quitaba el constructor de `CommonComponentRegistrar`**, que ML Kit crea por reflexión; la regla que trae

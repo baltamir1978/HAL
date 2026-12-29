@@ -190,7 +190,7 @@ class Talk(private val context: Context, private val scope: CoroutineScope) {
         save()
         if (aloud) {
             phase = Phase.Speaking
-            mouth.say(said)
+            mouth.say(said.lineSequence().first()) // si lleva la traza de un fallo, eso no se lee
         }
         phase = Phase.Idle
     }
