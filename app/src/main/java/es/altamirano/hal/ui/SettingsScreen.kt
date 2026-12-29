@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -96,7 +97,7 @@ fun SettingsScreen(talk: Talk, onBack: () -> Unit) {
             // ---- Cómo está todo, de un vistazo ----
             TonalCard(container = if (missing == 0) scheme.primaryContainer else scheme.surfaceContainerHigh) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Presence(talk.phase, talk.level, Modifier.size(72.dp))
+                    HalFace(talk, Modifier.size(72.dp))
                     Spacer(Modifier.size(12.dp))
                     Column {
                         Text(
@@ -203,6 +204,28 @@ fun SettingsScreen(talk: Talk, onBack: () -> Unit) {
                     ) { talk.downloadNano { bytes = it } }
                     Toggle("Modelo en pruebas de AICore", preview) { preview = it; settings.localPreview = it; talk.refreshNano() }
                     Note("Para ejecutar órdenes hace falta Gemini Nano 4. Si este móvil aún no lo trae de serie, sólo está en el programa de pruebas de AICore.")
+                }
+            }
+
+            // ---- La cara ----
+            Section("La cara de HAL") {
+                var failed by remember { mutableStateOf(false) }
+                val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                    if (uri != null) talk.pickFace(uri) { ok -> failed = !ok }
+                }
+                val own = talk.face != null
+                StateRow(
+                    title = "Imagen",
+                    done = own,
+                    state = when {
+                        failed -> "Esa no he podido leerla. Prueba con otra."
+                        own -> "Uso la imagen que has elegido."
+                        else -> "Uso el dibujo de serie. Puedes poner la imagen que quieras de tu móvil."
+                    },
+                    action = if (own) "Quitar" else null,
+                ) { talk.clearFace(); failed = false }
+                Button(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
+                    Text(if (own) "Elegir otra imagen" else "Elegir imagen")
                 }
             }
 

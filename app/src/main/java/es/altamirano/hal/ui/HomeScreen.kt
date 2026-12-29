@@ -86,7 +86,7 @@ fun HomeScreen(talk: Talk, onApps: () -> Unit, onSettings: () -> Unit) {
     Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             // Con conversación en pantalla, HAL se queda en una esquina, pequeño, contando qué hace.
-            if (talk.lines.isNotEmpty()) Presence(talk.phase, talk.level, Modifier.padding(start = 8.dp).size(44.dp))
+            if (talk.lines.isNotEmpty()) HalFace(talk, Modifier.padding(start = 8.dp).size(44.dp))
             Spacer(Modifier.weight(1f))
             val quiet = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
             IconButton(onClick = onApps, colors = quiet) { Icon(Icons.Filled.Apps, contentDescription = "Apps") }
@@ -96,7 +96,7 @@ fun HomeScreen(talk: Talk, onApps: () -> Unit, onSettings: () -> Unit) {
         if (talk.lines.isEmpty()) {
             val hello = remember { greeting() }
             Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Presence(talk.phase, talk.level, Modifier.size(220.dp))
+                HalFace(talk, Modifier.size(220.dp))
                 Text(hello.first, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     hello.second,

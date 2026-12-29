@@ -2,12 +2,14 @@ package es.altamirano.hal.ui
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.Uri
 import android.net.NetworkCapabilities
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import es.altamirano.hal.core.Agent
 import es.altamirano.hal.core.Catalog
 import es.altamirano.hal.core.Claude
@@ -54,6 +56,9 @@ class Talk(private val context: Context, private val scope: CoroutineScope) {
         private set
     var nanoState by mutableStateOf(Nano.State.Unavailable)
         private set
+    /** La imagen elegida como cara de HAL; null = el dibujo animado de serie. */
+    var face by mutableStateOf<ImageBitmap?>(null)
+        private set
 
     private val mouth = Mouth(context)
     private val file = File(context.filesDir, "conversacion.json")
@@ -66,6 +71,21 @@ class Talk(private val context: Context, private val scope: CoroutineScope) {
     init {
         load()
         refreshNano()
+        scope.launch { face = withContext(Dispatchers.IO) { FaceStore.load(context) } }
+    }
+
+    /** Pone como cara la imagen elegida. [onDone] recibe si se ha podido leer. */
+    fun pickFace(uri: Uri, onDone: (Boolean) -> Unit) {
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) { FaceStore.save(context, uri) }
+            if (ok) face = withContext(Dispatchers.IO) { FaceStore.load(context) }
+            onDone(ok)
+        }
+    }
+
+    fun clearFace() {
+        FaceStore.clear(context)
+        face = null
     }
 
     /** Vuelve a mirar el modelo del móvil: al arrancar y al tocar sus ajustes. */
