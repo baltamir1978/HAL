@@ -140,3 +140,31 @@ ejecutado en ningún móvil ni emulador: nada de lo de Android está visto funci
 Fuera de la 0.1: rol de teléfono con pantalla de llamada propia, rol de SMS (enviar solos), Telegram (TDLib),
 WhatsApp (puente de Jarvis), correo, calendario, Home Assistant, modelo local sin Google (FunctionGemma) y voz
 sin Google. Las decisiones están en `docs/arquitectura.md`.
+
+## Lo siguiente: la 0.7 (decidido el 29-dic-2026, sin empezar)
+
+Bruno pidió «más funciones» y «un front de lanzador real», eligió el boceto **A** («Reloj y halo») y aprobó el
+orden. Se paró antes de escribir código: el repositorio está tal cual la 0.6. Los bocetos están en
+https://claude.ai/artifact/6T3RNNXN9zfrUrhnH2RtKv (privado).
+
+1. **Frente A** (`ui/Front.kt` nuevo, cambios en `HomeScreen.kt` y `MainActivity.kt`): pantalla negra con el
+   reloj grande y fino (HH:mm), la fecha («martes, 29 de diciembre»), una línea de «ahora» (de momento sólo la
+   próxima alarma, `AlarmManager.nextAlarmClock`; el tiempo, cuando las apps propias estén enlazadas), el halo
+   `Presence` en el centro (tocarlo = micrófono, con el mismo permiso que el botón de ahora) y abajo cuatro
+   apps: Teléfono (`TelecomManager.defaultDialerPackage`), Mensajes (`Telephony.Sms.getDefaultSmsPackage`),
+   Cámara (`MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA`, que hay que añadir a `<queries>`) y Apps. Deslizar
+   hacia arriba abre el cajón; arriba a la derecha, teclado (pasa a la conversación) y ajustes. La
+   conversación de hoy queda como segunda vista: se entra al añadirse una línea o con el teclado, y «atrás» o
+   el botón de inicio vuelven al frente. Sobran `greeting()` y `QUIPS`.
+2. **Jarvis como herramienta** (no se convierte JarvisDroid en lanzador: HAL sigue siendo el lanzador y le
+   pasa a Jarvis lo de casa, WhatsApp, correo, altavoz y Plex). `net/JarvisWire.kt`: POST `<url>/movil` con
+   `{"texto": …}`, `Authorization: Bearer` y `X-Voz-Aparte: 1`; si la respuesta trae `sigue`, sondear
+   `/movil/estado?desde=n`; si hay `aprobaciones`, decir que Jarvis pide confirmación (se contesta en Telegram
+   o en su app). Se configura pegando en ajustes el mismo código `jarvis1:` de JarvisDroid (`core/Setup.kt`
+   de allí), guardado cifrado en un fichero aparte (no tocar `clave.bin`). La herramienta `jarvis__pedir` sólo
+   se describe si está configurado, sólo para la nube (no en `Catalog.SIMPLE`), con una línea en
+   `Prompt.SYSTEM`; al cambiar el código, vaciar el catálogo cacheado de `Talk`. Ni la dirección ni la clave
+   van al repositorio. Por saber: `/movil` comparte la conversación del móvil con Jarvis, y HAL no atiende las
+   `ordenes` que Jarvis mande al móvil.
+3. **Gemini Nano al ejecutar acciones sin red**: con la 0.5 en modo avión contestó la hora pero «abre la
+   cámara» falló; la 0.6 enseña la traza. Bruno no ha vuelto a ver el error: esperar a que lo pegue.
