@@ -46,16 +46,39 @@ sesiones de Claude en la nube no pueden crear versiones ni etiquetas: lo lanza B
 La clave de depuración (`app/debug.keystore`) va en el repositorio a propósito, para que cada APK se instale
 encima del anterior. No es un secreto ni sirve para Play: la de release vive en `~/.android/claves/`.
 
+## Cómo trabajar con Bruno en esto
+
+- **No decidir el diseño a lo loco.** Con la cara de HAL se hizo un muñeco sin preguntar y lo llamó «chapuza»:
+  «dame ideas pero no decidas a lo loco». En lo visual, primero bocetos u opciones y que elija él.
+- Quiere las cosas concisas. Suele escribir desde el móvil.
+- Las decisiones de arquitectura y la hoja de ruta están en `docs/arquitectura.md`.
+
+## Para seguir desde otro ordenador
+
+1. Clonar este repositorio y droid-common en carpetas hermanas; `Tools/instalar-entorno.sh` monta JDK y SDK.
+2. Leer `docs/arquitectura.md` (qué se ha decidido) y el «Estado» de aquí abajo (qué está hecho y qué no).
+3. Lo siguiente más útil: que Bruno cuente cómo va en el móvil (no ha dicho aún si la 0.1 respondía con su
+   clave, si llamaba ni qué decía el estado de Gemini Nano) y arreglar lo que falle.
+4. Sin decidir: la rama `cara-imagen` (elegir una imagen propia como cara). Se le ofreció y no contestó.
+
 ## Estado
 
-**0.2 (29-dic-2026; compilada, la interfaz nueva SIN VER EN EL MÓVIL).** Pedido por Bruno tras instalar la 0.1:
-«que los botones de permisos cambien si están ya concedidos» y «en vez del texto HAL una imagen… un poco de gracia».
-- `Presence`: la cara de HAL, dibujada con `Canvas` y animada según `Talk.Phase` y el nivel de voz. Es un dibujo
-  PROPIO: no reproducir el aspecto del ordenador de la película (pidió ese; se le dio uno original).
-- Ajustes: cada cosa enseña su estado (`StateRow`); papeles por `RoleManager` (con respaldo: quién atiende HOME y
-  el ajuste seguro `assistant`), permisos uno a uno; se vuelven a mirar al volver a la pantalla.
-- Firma de depuración fija (ver «Publicar»). La 0.1 publicada llevaba la clave efímera de GitHub: hay que
+**0.2 (29-dic-2026; compilada, la interfaz nueva SIN VER EN EL MÓVIL; sin publicar como versión).** Pedido por
+Bruno tras instalar la 0.1: «que los botones de permisos cambien si están ya concedidos» y «en vez del texto HAL
+una imagen con el aspecto clásico de la película… un poco de gracia».
+- **La cara** (`ui/Presence.kt`): un halo, un aro de luz sobre negro, animado según `Talk.Phase` y el nivel de voz.
+  Es un dibujo PROPIO. Bruno pidió el aspecto del ordenador de la película: eso no se reproduce (es un diseño
+  ajeno); se le dieron cuatro bocetos originales (onda, halo, constelación, terminal) y eligió «el halo, con
+  fondo negro». No volver al muñeco con ojos de la primera 0.2 ni acercar el halo al de la película.
+- **Siempre oscuro, sobre negro** (`MainActivity`, `themes.xml`): los colores salen del fondo de pantalla, con el
+  fondo en negro puro, también de día.
+- **Saludo** en la pantalla vacía según la hora, con una frase distinta cada vez (`HomeScreen.QUIPS`).
+- **Ajustes con estado** (`StateRow`): pantalla de inicio y asistente por `RoleManager` (con respaldo: quién
+  atiende HOME y el ajuste seguro `assistant`), permisos uno a uno, clave y modelo del móvil. Lo hecho sale
+  marcado y sin botón que lo pida otra vez; se vuelve a mirar al volver a la pantalla.
+- **Firma de depuración fija** (ver «Publicar»). La 0.1 publicada llevaba la clave efímera de GitHub: hay que
   desinstalarla una vez.
+- Para publicarla: lanzar «Publicar versión» en GitHub Actions (las notas ya están en `docs/versiones/0.2.md`).
 
 **0.1 (29-dic-2026; compilada, SIN PROBAR EN EL MÓVIL).** Compila a la primera con `testDebugUnitTest lintDebug
 assembleDebug`: 30 pruebas del núcleo pasando y lint sin errores (15 avisos, todos de estilo). No se ha
@@ -74,4 +97,4 @@ ejecutado en ningún móvil ni emulador: nada de lo de Android está visto funci
 
 Fuera de la 0.1: rol de teléfono con pantalla de llamada propia, rol de SMS (enviar solos), Telegram (TDLib),
 WhatsApp (puente de Jarvis), correo, calendario, Home Assistant, modelo local sin Google (FunctionGemma) y voz
-sin Google. Las decisiones están en el documento de arquitectura del proyecto «Proyecto ET» de claude.ai.
+sin Google. Las decisiones están en `docs/arquitectura.md`.

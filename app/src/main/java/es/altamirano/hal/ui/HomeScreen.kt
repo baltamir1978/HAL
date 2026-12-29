@@ -96,7 +96,7 @@ fun HomeScreen(talk: Talk, onApps: () -> Unit, onSettings: () -> Unit) {
         if (talk.lines.isEmpty()) {
             val hello = remember { greeting() }
             Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Presence(talk.phase, talk.level, Modifier.size(220.dp))
+                Presence(talk.phase, talk.level, Modifier.size(260.dp))
                 Text(hello.first, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     hello.second,

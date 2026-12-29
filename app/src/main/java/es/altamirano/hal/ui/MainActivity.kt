@@ -3,21 +3,22 @@ package es.altamirano.hal.ui
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.core.content.ContextCompat
 import es.altamirano.common.ui.AppTheme
 import es.altamirano.hal.data.Skills
@@ -38,11 +39,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // HAL es siempre oscuro, sobre negro: lo pidió Bruno para el halo y así no deslumbra al encender el móvil.
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         talk = Talk(applicationContext, scope)
         setContent {
             val context = this
-            val colors = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            // Los colores salen del fondo de pantalla (los del tema oscuro), con el fondo en negro puro.
+            val colors = dynamicDarkColorScheme(context).copy(surface = Black, background = Black)
             AppTheme(colors) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                     // Es la pantalla de inicio: «atrás» nunca la cierra; como mucho vuelve a la conversación.
