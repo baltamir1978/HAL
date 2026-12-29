@@ -1,0 +1,57 @@
+diff --git a/common/src/main/java/es/altamirano/common/jarvis/JarvisLink.kt b/common/src/main/java/es/altamirano/common/jarvis/JarvisLink.kt
+index 8ed1f2d..497505a 100644
+--- a/common/src/main/java/es/altamirano/common/jarvis/JarvisLink.kt
++++ b/common/src/main/java/es/altamirano/common/jarvis/JarvisLink.kt
+@@ -31,9 +31,9 @@ import java.security.MessageDigest
+  * la app no tiene que estar abierta, la llamada devuelve el dato en el momento y Android no pone pegas
+  * de segundo plano.
+  *
+- * Sólo contesta a Jarvis: se comprueba el paquete de quien llama Y la huella de su firma (pública, la
+- * misma en el APK suelto y en Play). Con la app en depuración vale cualquier firma de ese paquete, para
+- * poder probar en el emulador.
++ * Sólo contesta a los asistentes de Bruno (Jarvis y HAL, la pantalla de inicio agéntica): se comprueba el
++ * paquete de quien llama Y la huella de su firma (pública, la misma en el APK suelto y en Play). Con la app
++ * en depuración vale cualquier firma de esos paquetes, para poder probar en el emulador.
+  */
+ abstract class JarvisLink : ContentProvider() {
+     /** Una orden: su nombre, para qué sirve (lo lee el modelo: que se entienda sola) y sus parámetros con su explicación. */
+@@ -111,17 +111,17 @@ abstract class JarvisLink : ContentProvider() {
+         val context = context ?: return false
+         val caller = callingPackage ?: return false
+         if (caller == context.packageName) return true
+-        if (caller != JARVIS) return false
++        val cert = CALLERS[caller] ?: return false
+         if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) return true
+         val signing = try {
+             context.packageManager.getPackageInfo(caller, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo
+         } catch (_: PackageManager.NameNotFoundException) {
+             null
+         } ?: return false
+-        // Con varias firmas a la vez no se acepta ninguna: la de Jarvis es una sola.
++        // Con varias firmas a la vez no se acepta ninguna: la de cada asistente es una sola.
+         if (signing.hasMultipleSigners()) return false
+         return signing.signingCertificateHistory.orEmpty().any { cert ->
+-            MessageDigest.getInstance("SHA-256").digest(cert.toByteArray()).joinToString("") { "%02x".format(it) } == JARVIS_CERT
++            MessageDigest.getInstance("SHA-256").digest(cert.toByteArray()).joinToString("") { "%02x".format(it) } == cert
+         }
+     }
+ 
+@@ -141,5 +141,18 @@ abstract class JarvisLink : ContentProvider() {
+ 
+         /** SHA-256 del certificado con el que se firma Jarvis (dato público: sale de cualquier APK suyo). */
+         const val JARVIS_CERT = "72f17e13917c51ed2d0cbf53e1da9a29f0972e016b75da7289316eff7f7bf1e6"
++
++        /** HAL, la pantalla de inicio agéntica: llama a las apps igual que Jarvis, pero desde el propio móvil. */
++        const val HAL = "es.altamirano.hal"
++
++        /**
++         * SHA-256 del certificado con el que se firma HAL. PENDIENTE: ponerlo cuando exista su clave de release
++         * (`keytool -list -v -keystore … | grep SHA256`, en minúsculas y sin los dos puntos). Vacío, las apps en
++         * release no contestan a HAL; en depuración sí.
++         */
++        const val HAL_CERT = ""
++
++        /** Quién puede llamar: paquete → huella de su firma. */
++        private val CALLERS = mapOf(JARVIS to JARVIS_CERT, HAL to HAL_CERT)
+     }
+ }

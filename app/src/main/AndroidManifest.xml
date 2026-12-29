@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- La nube: la API de Anthropic, directa desde el móvil. Y saber si hay red antes de intentarlo. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Sólo escucha mientras el botón de hablar está activo: no hay escucha en segundo plano. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- «Llama a Camino»: buscar el número en la agenda (sin abrir Contactos) y que la llamada salga sola
+         (TelecomManager.placeCall, sin abrir el marcador). -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- «Ponme una alarma a las 7»: se la pide al reloj del sistema. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <queries>
+        <!-- El cajón de apps y «abre tal app»: todas las que tienen icono. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- Lo que HAL maneja: las apps compatibles (droid-common/JarvisLink) y los reproductores con
+             servicio de Android Auto (Musicolet…). -->
+        <intent><action android:name="es.altamirano.jarvis.SKILL" /></intent>
+        <intent><action android:name="android.media.browse.MediaBrowserService" /></intent>
+        <!-- El reconocedor de voz y el sintetizador del sistema. -->
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Hal">
+        <!--
+          HOME: se puede elegir como pantalla de inicio (Ajustes → Apps → Apps predeterminadas → App de
+          inicio). ASSIST: y como asistente digital, para abrirla escuchando con la pulsación larga del
+          botón de encendido. singleTask: una sola pantalla, a la que siempre se vuelve.
+        -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
